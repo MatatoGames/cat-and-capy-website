@@ -1,0 +1,44 @@
+---
+// Support/contact page for app store reviews. Not in the menu on purpose.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+
+const EMAIL = "contact@matatogames.com";
+---
+
+<Base title="Contact · Cat & Capy" description="Contact and support for Cat & Capy and Cat & Capy Army by Matato Games.">
+  <main id="main" class="contact">
+    <img class="contact__cat" src="/stickers/Capy.webp" alt="" width="140" height="140" />
+    <h1>Contact &amp; support</h1>
+    <p class="lede">Questions, bugs or feedback about Cat &amp; Capy or Cat &amp; Capy Army? Send us an email.</p>
+
+    <a class="mail" href={`mailto:${EMAIL}`}>✉️ {EMAIL}</a>
+
+    <ul class="more" role="list">
+      <li><a href="https://discord.gg/m6xQkB4Da9" target="_blank" rel="noopener"><Icon name="discord" size={20} /> Discord</a></li>
+      <li><a href="https://matatogames.com/catandcapy-privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a></li>
+      <li><a href="/">catandcapy.com</a></li>
+    </ul>
+
+    <p class="studio">Matato Games · Norway</p>
+  </main>
+</Base>
+
+<style>
+  .contact {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 48px 16px; background: var(--cream); color: var(--ink);
+  }
+  .contact__cat { width: 140px; height: auto; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .2)); }
+  h1 { color: var(--navy); font-size: clamp(2rem, 6vw, 3rem); margin: 12px 0 8px; }
+  .lede { max-width: 30em; margin: 0 0 24px; }
+  .mail {
+    display: inline-block; font: 400 clamp(1.1rem, 4.5vw, 1.4rem) var(--display); color: var(--navy);
+    background: var(--sun); border: 3px solid var(--navy); border-radius: 999px; padding: 12px 22px;
+    box-shadow: var(--shadow); text-decoration: none; word-break: break-all;
+  }
+  .mail:hover { transform: translateY(-2px); }
+  .more { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; font-weight: 800; }
+  .more a { color: var(--navy); display: inline-flex; align-items: center; gap: 6px; }
+  .studio { margin-top: 32px; font-size: .85rem; color: var(--ink-soft); }
+</style>
