@@ -8,7 +8,8 @@ import { newsletterEnabled } from "../lib/newsletter";
 import mascot from "../assets/img/mascot.png";
 import type { IconName } from "../lib/icons";
 import armyIcon from "../assets/army/icon.png";
-import { ARMY_PLAY_URL, ARMY_APPSTORE_URL } from "../lib/games";
+import partyIcon from "../assets/roblox/icon.png";
+import { ARMY_PLAY_URL, ARMY_APPSTORE_URL, PARTY_ROBLOX_URL } from "../lib/games";
 
 interface LinkItem {
   label: string;
@@ -28,6 +29,7 @@ const stores: LinkItem[] = [
 ];
 
 const links: LinkItem[] = [
+  { label: "All games", sub: "Every Cat & Capy game", href: "/games", icon: "gamepad", tone: "white" },
   { label: "Join the Discord", sub: "Chat & sneak peeks", href: "https://discord.gg/m6xQkB4Da9", icon: "discord", tone: "discord", external: true },
   { label: "Merch shop", sub: "👕🧢", href: "https://matatogames.myshopify.com/en-no/collections/all", icon: "shop", tone: "sun", external: true },
   { label: "YouTube", sub: "All the videos", href: "https://www.youtube.com/@matatogamestudio", icon: "youtube", tone: "white", external: true },
@@ -119,6 +121,18 @@ const { signupFirst = false, title, description, image, canonicalPath } = Astro.
           <span class="link__text"><strong>Cat &amp; Capy Army on iPhone</strong><small>App Store</small></span>
         </a>
       )}
+    </section>
+
+    <section aria-labelledby="party-heading">
+      <h2 id="party-heading" class="group">🎉 Cat Party Games <span class="kind">Roblox</span></h2>
+      <a class="army party" href={PARTY_ROBLOX_URL} target="_blank" rel="noopener">
+        <Image src={partyIcon} alt="" width={64} height={64} class="army__icon" />
+        <span class="link__text">
+          <strong>Play now</strong>
+          <small>On Roblox</small>
+        </span>
+        <span class="army__play"><Icon name="roblox" size={22} /></span>
+      </a>
     </section>
 
     {!signupFirst && newsletterEnabled && (
@@ -309,6 +323,7 @@ const { signupFirst = false, title, description, image, canonicalPath } = Astro.
     border-radius: 12px; background: var(--navy); color: #fff;
   }
   .army__ios { margin-top: 12px; }
+  .party { background: linear-gradient(135deg, #ffe3ef, #f2d9ff); }
 
   .foot { margin-top: 36px; text-align: center; color: var(--navy); font-weight: 700; font-size: .9rem; }
   .foot p { margin: 14px 0 0; }
