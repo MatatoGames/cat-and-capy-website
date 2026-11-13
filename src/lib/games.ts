@@ -3,7 +3,7 @@ import type { IconName } from "./icons";
 import cacIcon from "../assets/img/app-icon.webp";
 import cacCover from "../assets/img/keyart.png";
 import armyIcon from "../assets/army/icon.png";
-import armyCover from "../assets/army/shot1.png";
+import armyCover from "../assets/army/cover.jpg";
 import partyIcon from "../assets/roblox/icon.png";
 import partyCover from "../assets/roblox/shot1.png";
 import rhythmIcon from "../assets/rhythm/icon.png";
@@ -45,6 +45,8 @@ export interface Game {
   links: GameLink[];
   /** small greyed-out notes, e.g. "iOS soon" */
   soon?: { label: string; icon: IconName }[];
+  /** show the newsletter signup in the card instead of the link buttons */
+  signup?: boolean;
 }
 
 export const games: Game[] = [
@@ -58,6 +60,7 @@ export const games: Game[] = [
     tint: "#4a2a8a",
     links: [{ label: "Get news", href: "/newsletter", icon: "music", platform: "any" }],
     soon: [{ label: "Coming soon", icon: "music" }],
+    signup: true,
   },
   {
     id: "cac",
@@ -89,7 +92,7 @@ export const games: Game[] = [
     kind: "Cat army runner",
     icon: armyIcon,
     cover: armyCover,
-    coverFocus: "50% 45%",
+    coverFocus: "50% 50%",
     tint: "#3d9e4f",
     links: [
       { label: "Android", href: ARMY_PLAY_URL, icon: "googleplay", platform: "android" },

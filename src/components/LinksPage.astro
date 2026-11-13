@@ -10,6 +10,7 @@ import type { IconName } from "../lib/icons";
 import armyIcon from "../assets/army/icon.png";
 import partyIcon from "../assets/roblox/icon.png";
 import { ARMY_PLAY_URL, ARMY_APPSTORE_URL, PARTY_ROBLOX_URL } from "../lib/games";
+import { socials } from "../lib/socials";
 
 interface LinkItem {
   label: string;
@@ -35,15 +36,6 @@ const links: LinkItem[] = [
   { label: "YouTube", sub: "All the videos", href: "https://www.youtube.com/@matatogamestudio", icon: "youtube", tone: "white", external: true },
   { label: "Meet the cats", sub: "Real cats from the game", href: "/#cats", icon: "paw", tone: "white" },
   { label: "Matato Games", sub: "Our studio", href: "https://matatogames.com", icon: "globe", tone: "white", external: true },
-];
-
-const socials: { label: string; href: string; icon: IconName }[] = [
-  { label: "Facebook", href: "https://www.facebook.com/profile.php?id=100091503792568", icon: "facebook" },
-  { label: "TikTok", href: "https://www.tiktok.com/@matatogames", icon: "tiktok" },
-  { label: "Instagram", href: "https://www.instagram.com/matatogames/", icon: "instagram" },
-  { label: "YouTube", href: "https://www.youtube.com/@matatogamestudio", icon: "youtube" },
-  { label: "Snapchat", href: "https://snapchat.com/t/JvUZHnb0", icon: "snapchat" },
-  { label: "Discord", href: "https://discord.gg/m6xQkB4Da9", icon: "discord" },
 ];
 
 const ext = (item: { external?: boolean }) => (item.external ? { target: "_blank", rel: "noopener" } : {});

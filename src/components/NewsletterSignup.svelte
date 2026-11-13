@@ -4,12 +4,14 @@
   import { pop } from "../lib/sound";
 
   interface Props {
-    /** "full" for the main page section, "compact" for the links page and /rhythm */
-    variant?: "full" | "compact";
+    /** "full" for the main page section, "compact" for the links page and /rhythm, "inline" for a slim one-line form inside a game card */
+    variant?: "full" | "compact" | "inline";
     /** Text on the submit button */
     cta?: string;
+    /** "inline" only: small line under the heading */
+    note?: string;
   }
-  let { variant = "full", cta = "Count me in!" }: Props = $props();
+  let { variant = "full", cta = "Count me in!", note = "" }: Props = $props();
 
   let email = $state("");
   let olderThan13 = $state(false);
@@ -88,7 +90,11 @@
     </div>
   {:else}
     <form method="post" {action} onsubmit={submit}>
+      {#if variant === "inline"}
+        <p class="what">💌 Cat &amp; Capy newsletter{#if note}<small>{note}</small>{/if}</p>
+      {/if}
       <label class="visually-hidden" for="email-{uid}">Email address</label>
+      <div class="row">
       <input
           id="email-{uid}"
           type="email"
@@ -96,20 +102,34 @@
           required
           autocomplete="email"
           inputmode="email"
-          placeholder="you@example.com"
+          placeholder={variant === "inline" ? "Your email" : "you@example.com"}
           bind:value={email}
           disabled={status === "sending"}
         />
+      </div>
 
+      {#if variant === "inline"}
+        <label class="age">
+          <input type="checkbox" required bind:checked={olderThan13} disabled={status === "sending"} />
+          <span>I'm 13 or older</span>
+          <a href="https://matatogames.com/catandcapy-privacy-policy.html" target="_blank" rel="noopener">Privacy</a>
+        </label>
+        <button class="btn btn--sun submit" type="submit" disabled={status === "sending"}>
+          {status === "sending" ? "Signing up…" : cta}
+        </button>
+      {:else}
       <label class="check">
         <input type="checkbox" required bind:checked={olderThan13} disabled={status === "sending"} />
         <span>I'm 13 or older</span>
       </label>
+      {/if}
       {#if RHYTHM_TAG_ID}<input type="hidden" name="tags[]" value={RHYTHM_TAG_ID} />{/if}
 
+      {#if variant !== "inline"}
       <button class="btn btn--sun submit" type="submit" disabled={status === "sending"}>
         {status === "sending" ? "Signing up…" : cta}
       </button>
+      {/if}
 
       <!-- Bots fill in fields people can't see -->
       <input class="visually-hidden" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" bind:value={honeypot} />
@@ -118,10 +138,12 @@
         <p class="error" role="alert">{errorText}</p>
       {/if}
 
+      {#if variant !== "inline"}
       <p class="fine">
         Cat &amp; Capy news, now and then. No spam, unsubscribe anytime.
         <a href="https://matatogames.com/catandcapy-privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a>
       </p>
+      {/if}
     </form>
   {/if}
 </div>
@@ -165,6 +187,35 @@
   }
   @keyframes hop { from { transform: translateY(40px) scale(.4); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .cats img { animation: none; } }
+
+  /* Slim form inside a game card: no white box, email + button on one line */
+  .inline { background: none; border: 0; box-shadow: none; padding: 0; color: #fff; }
+  /* one box, items stacked: email, 13+ tick, button */
+  .inline form {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 10px; border-radius: 18px;
+    background: rgba(30, 27, 58, .55); border: 2px solid rgba(255, 255, 255, .35);
+  }
+  .inline .what { margin: 0 0 0 4px; font: 400 1rem/1.2 var(--display); letter-spacing: .02em; color: #fff; }
+  .inline .what small { display: block; font: 700 .8rem/1.3 var(--body); letter-spacing: 0; color: var(--sun); }
+  .inline input[type="email"] { padding: 8px 14px; font-size: 1rem; border-radius: 999px; border-width: 2.5px; background: #fff; }
+  .inline .age {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    font: 800 .9rem var(--body); color: #fff;
+  }
+  .inline .age input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--sun); }
+  .inline .age a { margin-left: auto; color: #fff; font-size: .8rem; opacity: .9; }
+  .inline .submit { margin: 0; width: 100%; padding: .4em 1em; font-size: 1.05rem; box-shadow: 0 3px 0 var(--navy); border-width: 2.5px; }
+  @media (max-width: 700px) {
+    .inline form { gap: 6px; padding: 8px; }
+    .inline input[type="email"] { padding: 6px 12px; }
+    .inline .submit { padding: .3em 1em; font-size: 1rem; }
+  }
+  .inline .error { color: #fff; background: var(--berry); border-radius: 10px; padding: 4px 10px; margin: 0; font-size: .85rem; }
+  .inline .done { text-align: left; padding: 0; }
+  .inline .done .big { font-size: 1.3rem; color: #fff; margin: 0; }
+  .inline .done p { color: #fff; }
+  .inline .cats { display: none; }
 
   .visually-hidden {
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;

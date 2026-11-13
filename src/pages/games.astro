@@ -3,13 +3,15 @@
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import mascot from "../assets/img/mascot.png";
 import { games } from "../lib/games";
+import { socials } from "../lib/socials";
+import NewsletterSignup from "../components/NewsletterSignup.svelte";
+import { newsletterEnabled } from "../lib/newsletter";
 
-// "x% y%" → x as 0..1 (sets where the picture is cut sideways) and y for object-position
+// "x% y%" → 0..1 values for where the picture is cut sideways (x) and at top/bottom (y)
 const focus = (f = "50% 50%") => {
   const [x, y = "50%"] = f.split(" ");
-  return { x: parseFloat(x) / 100, y };
+  return { x: parseFloat(x) / 100, y: parseFloat(y) / 100 };
 };
 
 const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
@@ -18,17 +20,26 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
 <Base title="Cat & Capy · Games" description="All the Cat & Capy games: Cat & Capy, Cat Party Games on Roblox, Cat & Capy Army and Rhythm Cat & Capy.">
   <div class="games">
     <header class="top">
-      <a class="home" href="/" aria-label="Cat & Capy home">
-        <Image src={mascot} alt="" width={34} densities={[1, 2]} loading="eager" />
+      <a class="back" href="/links" aria-label="Back to links" title="Back">
+        <Icon name="back" size={22} />
       </a>
       <h1>Games</h1>
+      <ul class="socials" role="list">
+        {socials.map((s) => (
+          <li>
+            <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} title={s.label}>
+              <Icon name={s.icon} size={18} />
+            </a>
+          </li>
+        ))}
+      </ul>
     </header>
 
     <main id="main">
       <ul class="board" role="list">
         {games.map((g) => (
           <li class="card" style={`--tint: ${g.tint}`} data-game>
-            <div class="card__art" style={`--fx: ${focus(g.coverFocus).x}; --ar: ${(g.cover.width / g.cover.height).toFixed(3)}`}>
+            <div class="card__art" style={`--fx: ${focus(g.coverFocus).x}; --fy: ${focus(g.coverFocus).y}; --ar: ${(g.cover.width / g.cover.height).toFixed(3)}`}>
               <Image
                 class="card__cover"
                 src={g.cover}
@@ -36,15 +47,17 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
                 widths={[400, 640, 960]}
                 sizes="(max-width: 700px) 70vw, 420px"
                 loading="eager"
-                style={`object-position: 50% ${focus(g.coverFocus).y}`}
               />
             </div>
             <div class="card__body">
               <h2><a class="card__main" href={g.links[0].href} {...ext(g.links[0].href)}>{g.name}</a></h2>
               <div class="card__row">
               <Image class="card__icon" src={g.icon} alt="" width={72} height={72} densities={[1, 2]} />
-              <span class="kind">{g.kind}</span>
+              <span class="kind">{g.signup && newsletterEnabled ? `${g.kind} · soon` : g.kind}</span>
               </div>
+              {g.signup && newsletterEnabled ? (
+                <div class="card__signup"><NewsletterSignup client:visible variant="inline" cta="Get news" note="You might get to test it early 😻" /></div>
+              ) : (
               <ul class="chips" role="list">
                 {g.links.map((l) => (
                   <li>
@@ -57,6 +70,7 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
                   <li><span class="chip chip--soon"><Icon name={s.icon} size={14} />{s.label}</span></li>
                 ))}
               </ul>
+              )}
             </div>
           </li>
         ))}
@@ -100,17 +114,36 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
 
   /* Header */
   .top { display: flex; align-items: center; gap: 10px; height: 60px; flex: none; }
-  .home {
-    display: grid; place-items: end center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
-    background: var(--cream); border: 3px solid var(--navy); padding-top: 4px;
+  .back {
+    flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--cream); color: var(--navy); border: 3px solid var(--navy); box-shadow: 0 3px 0 var(--navy);
+    transition: transform .15s;
   }
-  .home :global(img) { width: 32px; height: auto; }
+  .back:hover { transform: translateX(-3px); }
   h1 { margin: 0; font-size: 1.9rem; color: var(--navy); }
+  .socials { list-style: none; padding: 0; margin: 0 0 0 auto; display: flex; gap: 6px; }
+  .socials a {
+    display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+    background: var(--navy); color: #fff; box-shadow: 0 3px 0 rgba(30, 27, 58, .35);
+    transition: transform .15s, background .15s;
+  }
+  .socials a:hover { transform: translateY(-2px) rotate(-6deg); background: var(--berry); }
+  @media (max-width: 400px) {
+    .top { gap: 8px; }
+    h1 { font-size: 1.6rem; }
+    .socials { gap: 4px; }
+    .socials a { width: 30px; height: 30px; }
+    .socials :global(svg) { width: 16px; height: 16px; }
+  }
 
   main { flex: 1; display: flex; }
   .board {
     list-style: none; padding: 0; margin: 0; flex: 1;
     display: grid; gap: var(--gap); grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(130px, 1fr);
+  }
+  /* Phones: the first card (Rhythm) holds the signup box, so its row gets more height */
+  @media (max-width: 899px) {
+    .board:has(.card__signup) { grid-template-rows: minmax(240px, 1.5fr); }
   }
   /* Card: info on the left, picture fades in from the right */
   .card {
@@ -131,21 +164,25 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
     --fade: 18cqw;
   }
   .card__art {
-    position: absolute; top: 0; right: 0; z-index: -1; overflow: hidden;
-    height: 100%; width: calc(var(--pic) + var(--fade));
-    mask-image: linear-gradient(90deg, transparent, #000 calc(var(--fade) + var(--pic) * .15));
-  }
-  .card :global(.card__cover) {
     --img: max(calc(100cqh * var(--ar)), var(--pic)); /* same size and crop as a plain cover box of width --pic */
-    position: absolute; top: 0; max-width: none;
-    height: 100%; width: var(--img); object-fit: cover;
-    mask-image: linear-gradient(90deg, transparent, #000 18%); /* soft edge where a picture ends inside the fade */
+    /* how far the fade reaches left of --pic: up to --fade, but never past where the picture ends */
+    --lead: min(var(--fade), calc((var(--img) - var(--pic)) * var(--fx)));
+    position: absolute; top: 0; right: 0; z-index: 0; overflow: hidden; /* not -1: under the card color, Chrome sometimes skips drawing a masked picture */
+    height: 100%; width: calc(var(--pic) + var(--lead));
+    mask-image: linear-gradient(90deg, transparent, #000 calc(var(--lead) + var(--pic) * .18));
+  }
+  /* Sized by hand instead of object-fit (object-fit cropping plus the fade mask can leave
+     the picture undrawn in Chrome); the box around it crops the overflow. */
+  .card :global(.card__cover) {
+    position: absolute; max-width: none;
+    width: var(--img); height: calc(var(--img) / var(--ar));
+    top: calc((100cqh - var(--img) / var(--ar)) * var(--fy));
     right: calc((var(--pic) - var(--img)) * (1 - var(--fx)));
     transition: scale .3s;
   }
   .card:hover :global(.card__cover) { scale: 1.04; }
 
-  .card__body { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px 14px; }
+  .card__body { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 12px 14px; }
   .card__row { display: flex; align-items: center; gap: 10px; }
   .card :global(.card__icon) {
     flex: none; width: 56px; height: 56px; border-radius: 14px;
@@ -172,12 +209,15 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
   }
   a.chip:hover { background: var(--sun); }
   .chip--mine { background: var(--sun); }
+  .card__signup { position: relative; z-index: 2; width: min(300px, max(220px, calc(100cqw - var(--pic) - 20px))); }
   .chip--soon { background: rgba(30, 27, 58, .75); color: #fff; border-color: transparent; box-shadow: none; font: 800 .75rem var(--body); }
 
   @media (max-width: 700px) {
     .chip { padding: 4px 9px; font-size: .85rem; }
     .card { --pic: min(var(--wide), 44cqw); --fade: 20cqw; }
     .card :global(.card__icon) { width: 44px; height: 44px; border-radius: 11px; }
+    .card__signup { width: min(100%, 250px); }
+    .card:has(.card__signup) :global(.card__icon) { display: none; } /* room for the signup box */
     .card__body { gap: 7px; padding: 10px 12px; }
     .chips { gap: 5px; }
   }
@@ -192,5 +232,9 @@ const ext =(href: string) => (href.startsWith("http") ? { target: "_blank", rel:
     .kind { font-size: .8rem; padding: 3px 11px; }
     .chip { padding: 7px 14px; font-size: 1.05rem; }
     .chip--soon { font-size: .85rem; }
+    .top { height: 72px; }
+    .socials { gap: 8px; }
+    .socials a { width: 42px; height: 42px; }
+    .socials :global(svg) { width: 21px; height: 21px; }
   }
 </style>
