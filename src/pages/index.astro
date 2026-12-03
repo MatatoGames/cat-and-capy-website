@@ -10,6 +10,7 @@ import PetMascot from "../components/PetMascot.svelte";
 import CatStudio from "../components/CatStudio.svelte";
 import NewsletterSignup from "../components/NewsletterSignup.svelte";
 import { newsletterEnabled } from "../lib/newsletter";
+import { socials } from "../lib/socials";
 import mascot from "../assets/img/mascot.png";
 import logo from "../assets/img/logo.png";
 import appIcon from "../assets/img/app-icon.webp";
@@ -25,30 +26,47 @@ const features = [
   { icon: "🎮", title: "Couch co-op", text: "One plays Cat, one plays Capy." },
 ];
 
+// What Google reads about the game and the site (not shown on the page)
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "VideoGame",
   name: "Cat & Capy",
+  alternateName: ["Cat and Capybara", "Cat and Capy", "Cat And Capy"],
   url: "https://catandcapy.com/",
   image: "https://catandcapy.com/og.jpg",
   description: "A heartwarming 3D platformer starring the cat and capybara from the viral Matato Games video series.",
   genre: ["Platformer", "Adventure", "Action", "Casual"],
   gamePlatform: ["Windows", "macOS", "iOS", "Android"],
   playMode: ["SinglePlayer", "CoOp"],
-  publisher: { "@type": "Organization", name: "Matato Games", url: "https://matatogames.com" },
+  publisher: {
+    "@type": "Organization",
+    name: "Matato Games",
+    url: "https://matatogames.com",
+    sameAs: socials.map((s) => s.href),
+  },
   sameAs: [
     "https://store.steampowered.com/app/3108140/",
     "https://apps.apple.com/us/app/cat-and-capy/id6754823529",
     "https://play.google.com/store/apps/details?id=com.MatatoGames.CatAndCapy",
   ],
 };
+
+// Site name Google shows above the search result
+const siteData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Cat & Capy",
+  alternateName: ["Cat and Capybara", "Cat and Capy"],
+  url: "https://catandcapy.com/",
+};
 ---
 
 <Base
-  title="Cat & Capy"
+  title="Cat & Capy: Cat and Capybara Games and Videos"
   description="Cat & Capy is a heartwarming 3D platformer starring the cat and capybara from the viral Matato Games videos. Ride together, rescue animals and battle the bird army. On Steam, iOS and Android."
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(siteData)} />
 
   <header class="nav" id="top">
     <div class="nav__inner">
@@ -79,7 +97,7 @@ const structuredData = {
         <div class="about__text">
           <p class="eyebrow">About the game</p>
           <h2>Two best friends. One very wobbly stack.</h2>
-          <p>Cat and Capy from the viral videos, on a big adventure through colorful 3D worlds. Explore, find secrets and stack up to reach new places!</p>
+          <p>The cat and capybara from the viral videos, on a big adventure through colorful 3D worlds. Explore, find secrets and stack up to reach new places!</p>
         </div>
         <PetMascot client:visible src={mascotImg.src} srcset={mascotImg.srcSet.attribute} width={315} height={400} />
       </div>

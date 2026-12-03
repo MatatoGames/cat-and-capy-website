@@ -6,17 +6,17 @@ const files = import.meta.glob<{ default: ImageMetadata }>("../assets/shots/*.we
 const byNumber = (path: string) => Number(path.match(/shot(\d+)/)?.[1] ?? 0);
 
 const alts: Record<number, string> = {
-  1: "Cat riding Capy through a sunny green meadow",
+  1: "Cat riding the capybara through a sunny green meadow",
   2: "Cat on a wooden bridge under a pink cherry blossom tree",
   3: "Floating stone platforms in a stormy temple world",
   4: "A giant pelican boss spreading its wings at sunset",
   5: "A huge creature swinging a cage in a circular boss arena",
   6: "Riding a shopping cart down a snowy slope past a pine tree",
   7: "Split-screen co-op in an underwater world with a sunken ship",
-  8: "Cat and Capy on bright platforms under a purple night sky",
+  8: "The cat and capybara on bright platforms under a purple night sky",
   9: "A sandy beach with a whale, a volcano and a capybara in a top hat",
   10: "A shopping cart racing along a winding red track in the sky",
-  11: "Cat and Capy relaxing by a steaming hot spring",
+  11: "The cat and capybara relaxing by a steaming hot spring",
 };
 
 const shots = await Promise.all(
